@@ -1,0 +1,15 @@
+# Local data and setup files
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.zip
+.env
+.env.*
+.venv/
+.cache/
+__pycache__/
+.DS_Store

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Local AI Weights · Find a model that fits</title>
+<style>
+*{box-sizing:border-box}body{--ink:#102b32;--green:#006752;--muted:#4a6268;--rule:#cdd8d5;--paper:#f5f6f1;margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px}
+main,.wrap{width:min(1180px,92%);margin:auto}
+header{background:#092e35;color:#fbfff8;padding:23px 0 37px}
+header .wrap,.line,.controls,.right,.tag,.links,.metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap,.line,.metrics{justify-content:space-between}
+.brand,.mono,.k,small,.tag,summary small{font:600 12px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:11px;letter-spacing:.13em;color:#c2fa9c}
+.mark{display:inline-block;width:27px;height:22px;background:repeating-linear-gradient(90deg,#c2fa9c 0 6px,transparent 6px 10px);transform:skewX(-19deg)}
+.date{color:#bbe0db}
+.hero{flex-basis:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:26px;margin-top:18px}
+h1{font-size:clamp(33px,4.1vw,59px);line-height:1.08;letter-spacing:-.05em;margin:0 0 12px;font-weight:700}h1 em{color:#bef598;font-style:normal}
+p{line-height:1.52;margin:0}.hero p{font-size:16px;color:#d0e4e3;max-width:700px}
+button,select,input{font:inherit;color:inherit;border:1px solid #b6c6c2;border-radius:8px;padding:11px;background:#fff;min-height:44px}
+button,select,summary,label.check,input[type=checkbox]{cursor:pointer}
+button{font-weight:600;font-size:14px}button:hover,summary:hover{color:var(--green);border-color:var(--green)}:focus-visible{outline:3px solid #3889ec;outline-offset:3px}
+button.primary{white-space:nowrap;color:#092f33;background:#bef598;border-color:#bef598;padding:13px 18px}button.primary:hover{background:#deffca}button:disabled{opacity:.55;cursor:default}
+.controls{align-items:end;margin:26px 0 14px;display:grid;grid-template-columns:1.1fr .85fr 1fr 1.3fr auto}
+.controls label{display:flex;flex-direction:column;gap:7px;min-width:0}
+.k,small,.mono{color:var(--muted)}.hint{color:var(--muted);font-size:14px}
+#status{padding:22px 0 12px;margin:19px 0 0;border-top:1px solid var(--rule)}
+h2{font-size:23px;letter-spacing:-.035em;margin:0}h3{font-size:19px;letter-spacing:-.035em;margin:0;line-height:1.28;overflow-wrap:anywhere}
+.check{display:flex;gap:8px;align-items:center;font-weight:550;font-size:14px}input[type=checkbox]{width:18px;height:18px;min-height:auto;accent-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}
+article{background:white;border:1px solid #d2deda;border-radius:13px;padding:20px;display:flex;flex-direction:column;gap:13px;height:100%;min-width:0}
+article.kept{box-shadow:inset 0 0 0 2px var(--green)}
+.tag{font-size:11px;letter-spacing:.07em;color:var(--green);gap:6px}.tag:before{content:"";width:7px;height:7px;border-radius:9px;background:#079473}
+.tag.server:before{background:#c75c28}.tag.special:before{background:#5978b4}.tag.next:before{background:#859599}
+article .line:first-child{flex-wrap:nowrap}
+article button{min-height:36px;padding:7px 11px}.kept .save{background:var(--green);color:#fff}
+.publisher{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+article>p{font-size:14px;min-height:65px}
+.metrics{gap:4px;margin-top:auto;display:grid;grid-template-columns:1.05fr 1fr 1fr;border-top:1px solid var(--rule);padding:13px 0 0}
+.metrics small{display:block;font-size:10px;margin-bottom:4px}.metrics strong{font-size:17px;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:var(--green);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}.links{gap:15px;font-size:13px;font-weight:600}
+details{border-top:1px solid var(--rule);padding-top:13px}.detail,details p,dialog p{font-size:14px;line-height:1.52;color:var(--muted)}
+summary{font-size:14px;font-weight:600}details p{margin-top:10px}
+pre,code{font:12px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;user-select:all}
+pre{background:#eef3ed;padding:13px;border-radius:7px;max-height:210px;overflow:auto;margin:10px 0}
+#help{background:#e6ede5;margin:26px 0;padding:18px;border:0;border-radius:10px}
+footer{border-top:1px solid var(--rule);padding:17px 0 38px;color:var(--muted);font-size:13px}
+dialog{width:min(640px,94%);border:0;color:inherit;border-radius:16px;padding:23px;max-height:88vh}dialog::backdrop{background:#102b32aa}
+dialog p{margin:10px 0}.entry{border-top:1px solid var(--rule);padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+.entry button{padding:7px;min-height:36px}#list{margin:14px 0}#total{font-size:20px;font-weight:700}.empty{grid-column:1/-1;padding:28px;background:#fff;border-radius:12px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:1/-1}.hero{align-items:start;flex-direction:column;gap:18px}.hero button{align-self:stretch}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{margin-top:8px}.hero p{font-size:15px}header{padding:19px 0 23px}.controls{gap:10px;margin-top:18px}.controls input,.controls select{font-size:14px;min-width:0;width:100%}.brand,.date,.k{font-size:10px}.metrics strong{font-size:16px}article{padding:17px}article>p{min-height:0}#status{margin-top:16px;padding-top:15px}h2{font-size:21px}}
+#jump{position:fixed;right:4%;bottom:20px;z-index:2;background:#092e35;color:#bef598;border:1px solid #9ed48d;border-radius:40px;box-shadow:0 4px 16px #092e3533;padding:12px 20px}footer{padding-bottom:90px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><span class="mark"></span> Local AI Weights</div><div class="date mono" style="color:#bbe0db">12 DEC 2026</div>
+<div class="hero"><div><h1>Which model <em>fits?</em></h1><p>Pick your hardware and task. Compare the files, check the license and save a list of what to download for offline use.</p></div>
+<button id="open" class="primary">Shortlist · 0</button></div>
+</div></header>
+<main>
+<section class="controls" aria-label="Filter models">
+<label><span class="k">Memory type</span><select id="mode"><option value="vram_gb">Dedicated GPU</option><option value="system_gb">RAM / unified</option></select></label>
+<label><span class="k">Capacity</span><select id="capacity"><option value="0">All sizes</option></select></label>
+<label><span class="k">Task</span><select id="task"><option value="">All tasks</option></select></label>
+<label><span class="k">Search</span><input id="search" type="search" placeholder="Model or license"></label>
+<button id="reset">Reset</button>
+</section>
+<p class="hint" id="hint"></p>
+<div class="line" id="status"><h2 id="count" aria-live="polite"></h2><div class="right"><label class="check"><input id="media" type="checkbox">Include media projectors</label>
+<select id="sort" aria-label="Order"><option value="picks">Recommended</option><option value="space">Smallest file</option><option value="name">Model name</option></select></div></div>
+<noscript>Enable JavaScript to filter models, or read the README and CSV.</noscript>
+<section class="grid" id="grid" aria-label="Model results"></section>
+<details id="help"><summary>How to read the estimates and go offline</summary>
+<p>GPU is a target for dedicated VRAM. System is total CPU or unified RAM including space for the OS. A dash means no general CPU estimate. Server figures assume compatible hardware and sharding. Supported NVIDIA unified systems need the specific vendor recipe. Memory alone cannot guarantee speed or compatibility.</p>
+<p>Assume one model, one user and 2K–4K text context. Longer prompts, multiple requests, images and audio can use more. Enabling projectors adds their file sizes to disk totals. It leaves text memory estimates unchanged. Native bundles already include their media components where applicable.</p>
+<p>Each preview uses the <a href="https://huggingface.co/docs/huggingface_hub/main/en/guides/cli">Hugging Face CLI</a> in dry-run mode. Check the transfer size before removing <code>--dry-run</code>. Keep the license, templates, model card, configuration, runtime, hashes and a revision ID. Use every shard of one build. Test the installation after disconnecting.</p>
+</details>
+<footer><p>Based on publisher cards and file listings checked 12 December 2026. Memory figures are estimates. The picker runs locally and only downloads your shortlist. External links and CLI commands require a connection.</p></footer>
+</main>
+<button id="jump" hidden>View shortlist</button>
+<dialog id="basket" aria-labelledby="title"><div class="line"><h2 id="title">Your shortlist</h2><button id="close">Close</button></div><p id="description"></p><div id="list"></div><div class="line"><span id="total"></span><button class="primary" id="export">Save checklist (.txt)</button></div><p>Saving a checklist does not fetch weights. The list is kept in this tab until you reload.</p></dialog>
+<!-- start:data -->
+
+<script type="application/json" id="data">[
+  {
+    "tier": "core",
+    "repo": "Qwen/Qwen3.5-2B",
+    "format": "Q4_K_M",
+    "download_gb": 1.28,
+    "vram_gb": 3,
+    "system_gb": 8,
+    "tasks": "General,Multilingual,Vision",
+    "why": "A small offline assistant for short rewrites, classification and quick translations. Try this first on an 8 GB laptop.",
+    "note": "Keep prompts short. Check names and numbers in translations.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-2B",
+    "weights": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Qwen3.5-2B-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.668,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "Qwen/Qwen3.5-4B",
+    "format": "Q4_K_M",
+    "download_gb": 2.74,
+    "vram_gb": 4,
+    "system_gb": 8,
+    "tasks": "General,Multilingual,Vision",
+    "why": "A good first download for a 4 GB GPU. It can summarize notes and extract fields from short documents.",
+    "note": "Start at 2K context on a tight machine. Images require extra room.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-4B",
+    "weights": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Qwen3.5-4B-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.672,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "Qwen/Qwen3.5-9B",
+    "format": "Q4_K_M",
+    "download_gb": 5.68,
+    "vram_gb": 8,
+    "system_gb": 12,
+    "tasks": "General,Multilingual,Coding,Vision",
+    "why": "My everyday pick for an 8 GB card. Useful for writing, multilingual chat, small code edits and screenshots.",
+    "note": "On an 8 GB card start with text. Add the projector and a small image only if there is room.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-9B",
+    "weights": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Qwen3.5-9B-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.918,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "google/gemma-4-12B-it",
+    "format": "QAT Q4_0",
+    "download_gb": 6.98,
+    "vram_gb": 12,
+    "system_gb": 16,
+    "tasks": "General,Multilingual,Vision,Audio",
+    "why": "My first multilingual pick for a 16 GB laptop. It can read screenshots and handle short audio clips in supported runtimes.",
+    "note": "Use the 12B projector. Audio support depends on the runtime. For long recordings use Whisper.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/google/gemma-4-12B-it",
+    "weights": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "gemma-4-12b-it-qat-q4_0.gguf",
+    "projector": "mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+    "projector_gb": 0.175,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "openai/gpt-oss-20b",
+    "format": "MXFP4",
+    "download_gb": 12.1,
+    "vram_gb": 16,
+    "system_gb": 24,
+    "tasks": "Reasoning,Tools,Coding",
+    "why": "My first text reasoning model for a 16 GB GPU. It can call tools and vary its reasoning effort for quick or difficult questions.",
+    "note": "Use a Harmony-aware runtime. The selected file keeps the native MXFP4 expert weights. Text only.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/openai/gpt-oss-20b",
+    "weights": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "gpt-oss-20b-MXFP4.gguf",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "Qwen/Qwen3.8-27B",
+    "format": "UD-Q4_K_M",
+    "download_gb": 16.6,
+    "vram_gb": 24,
+    "system_gb": 32,
+    "tasks": "Coding,Reasoning,Vision,General,Tools",
+    "why": "My first 24 GB download for debugging, code review and reasoning over diagrams. The dense model can turn thinking off for short edits.",
+    "note": "Dense decoding can be slow on CPUs. Disable thinking for quick tasks. Add the projector for images.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "weights": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.928,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "google/gemma-4-31B-it",
+    "format": "QAT Q4_0",
+    "download_gb": 17.7,
+    "vram_gb": 24,
+    "system_gb": 32,
+    "tasks": "Multilingual,Vision,General,Reasoning",
+    "why": "My 24 GB alternative for translation, editing prose and comparing documents. A different model family is useful for a second opinion.",
+    "note": "The 31B model accepts visual inputs with its projector. For audio choose a smaller compatible Gemma 4 variant.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/google/gemma-4-31B-it",
+    "weights": "https://huggingface.co/google/gemma-4-31B-it-qat-q4_0-gguf/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "gemma-4-31B_q4_0-it.gguf",
+    "projector": "gemma-4-31B-it-mmproj.gguf",
+    "projector_gb": 1.2,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "Qwen/Qwen4-35B-A3B",
+    "format": "UD-Q4_K_M",
+    "download_gb": 35.2,
+    "vram_gb": 48,
+    "system_gb": 64,
+    "tasks": "Coding,General,Tools,Vision,Reasoning",
+    "why": "My pick for extended coding and tool use. Only 3B parameters activate per token in the language backbone, which helps with repeated edits.",
+    "note": "The 35B name excludes 20B of n-gram embeddings and a 2B prediction module. Keep both GGUF shards. Use a current Qwen4-compatible runtime.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "weights": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/main/UD-Q4_K_M",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.899,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "core",
+    "repo": "openai/gpt-oss-120b",
+    "format": "MXFP4",
+    "download_gb": 63.4,
+    "vram_gb": 80,
+    "system_gb": 96,
+    "tasks": "Reasoning,Tools,Coding",
+    "why": "My large text reasoning pick for longer analysis, math and structured tool calls. It leaves useful context space on a 96 GB machine.",
+    "note": "Use Harmony formatting. The selected file is 63.4 GB, which leaves little working room on a 64 GB system.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/openai/gpt-oss-120b",
+    "weights": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "gpt-oss-120b-MXFP4.gguf",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "Qwen/Qwen3.5-0.8B",
+    "format": "Q4_K_M",
+    "download_gb": 0.533,
+    "vram_gb": 2,
+    "system_gb": 4,
+    "tasks": "General,Multilingual,Vision",
+    "why": "A tiny fallback for routing a request, returning a tag or rewriting a sentence on limited hardware.",
+    "note": "Use a short prompt and a fixed output format. Check accuracy before automating decisions.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-0.8B",
+    "weights": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.205,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "format": "Q4_K_M",
+    "download_gb": 0.731,
+    "vram_gb": 2,
+    "system_gb": 4,
+    "tasks": "General,Tools",
+    "why": "A CPU-friendly text model for extracting fields, routing queries and answering from a short supplied passage.",
+    "note": "Avoid relying on it for factual recall or programming. Review the commercial revenue threshold.",
+    "license": "LFM 1.0",
+    "card": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct",
+    "weights": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/tree/main",
+    "license_url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/blob/main/LICENSE",
+    "files": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "google/gemma-4-E2B-it",
+    "format": "QAT Q4_0",
+    "download_gb": 3.35,
+    "vram_gb": 6,
+    "system_gb": 8,
+    "tasks": "General,Multilingual,Vision,Audio",
+    "why": "A small alternative for portable devices. Useful for short voice notes and picture questions when the backend supports both.",
+    "note": "E2B is an effective size label. Include its projector for multimodal use and allow extra memory.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/google/gemma-4-E2B-it",
+    "weights": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "gemma-4-E2B_q4_0-it.gguf",
+    "projector": "gemma-4-E2B-it-mmproj.gguf",
+    "projector_gb": 0.987,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "google/gemma-4-E4B-it",
+    "format": "QAT Q4_0",
+    "download_gb": 5.15,
+    "vram_gb": 8,
+    "system_gb": 12,
+    "tasks": "General,Multilingual,Vision,Audio",
+    "why": "A step up from E2B for multilingual prompts and short mixed-media tasks on compact hardware.",
+    "note": "E4B is an effective size label. A short recording is a good way to test audio support before going offline.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/google/gemma-4-E4B-it",
+    "weights": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "gemma-4-E4B_q4_0-it.gguf",
+    "projector": "gemma-4-E4B-it-mmproj.gguf",
+    "projector_gb": 0.992,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "mistralai/Ministral-3-8B-Instruct-2512",
+    "format": "Q4_K_M",
+    "download_gb": 5.2,
+    "vram_gb": 8,
+    "system_gb": 12,
+    "tasks": "General,Multilingual,Vision,Tools",
+    "why": "A small alternative for assistants that need consistent JSON, function calls or a specific writing style.",
+    "note": "Validate JSON against your schema. Use the matching Mistral template and projector for image input.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
+    "weights": "https://huggingface.co/unsloth/Ministral-3-8B-Instruct-2512-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.857,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "google/gemma-4-26B-A4B-it",
+    "format": "QAT Q4_0",
+    "download_gb": 14.4,
+    "vram_gb": 20,
+    "system_gb": 24,
+    "tasks": "General,Multilingual,Vision,Tools",
+    "why": "A responsive multilingual alternative to the dense 31B for interactive chat. Only about 4B parameters activate per token.",
+    "note": "A tight 16 GB GPU may need offload. No audio input on this variant.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/google/gemma-4-26B-A4B-it",
+    "weights": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "gemma-4-26B_q4_0-it.gguf",
+    "projector": "gemma-4-26B-it-mmproj.gguf",
+    "projector_gb": 1.19,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "thinkingmachines/Inkling-2-Mini",
+    "format": "UD-Q4_K_M",
+    "download_gb": 16.6,
+    "vram_gb": 24,
+    "system_gb": 32,
+    "tasks": "General,Coding,Tools,Vision,Multilingual",
+    "why": "A 26.4B multimodal alternative for tool calls, code and retrieval. Its repeated layers offer an independent check on Qwen answers.",
+    "note": "Check runtime support for its looped layers and chat format. Repeated passes increase compute per token.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "weights": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.639,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "zai-org/GLM-4.7-Flash",
+    "format": "Q4_K_M",
+    "download_gb": 18.3,
+    "vram_gb": 24,
+    "system_gb": 32,
+    "tasks": "Coding,Reasoning,Tools",
+    "why": "A 30B model with 3B active for multi-turn coding and tool use. Keep it if it handles your own tasks better than the dense alternatives.",
+    "note": "Use a compatible reasoning parser and test multi-turn tool results before relying on it.",
+    "license": "MIT",
+    "card": "https://huggingface.co/zai-org/GLM-4.7-Flash",
+    "weights": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/tree/main",
+    "license_url": "https://opensource.org/license/mit",
+    "files": "GLM-4.7-Flash-Q4_K_M.gguf",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "mistralai/Mistral-Small-4-119B-2603",
+    "format": "UD-Q4_K_M",
+    "download_gb": 73.8,
+    "vram_gb": 96,
+    "system_gb": 128,
+    "tasks": "Multilingual,Coding,Vision,Tools,Reasoning",
+    "why": "A large multilingual assistant that can switch between quick answers and deeper reasoning while working with code and images.",
+    "note": "Start with reasoning effort set to none, then use high for difficult prompts. Save all three shards.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/mistralai/Mistral-Small-4-119B-2603",
+    "weights": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/tree/main/UD-Q4_K_M",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00001-of-00003.gguf UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00002-of-00003.gguf UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00003-of-00003.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.857,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "Qwen/Qwen3.5-122B-A10B",
+    "format": "Q4_K_M",
+    "download_gb": 76.5,
+    "vram_gb": 96,
+    "system_gb": 128,
+    "tasks": "General,Multilingual,Vision,Reasoning,Tools",
+    "why": "A large Apache-licensed choice for multilingual writing, visual document analysis and reasoning on a workstation.",
+    "note": "The 10B active count affects computation. All three shards still belong in the archive.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3.5-122B-A10B",
+    "weights": "https://huggingface.co/unsloth/Qwen3.5-122B-A10B-GGUF/tree/main/Q4_K_M",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Q4_K_M/Qwen3.5-122B-A10B-Q4_K_M-00001-of-00003.gguf Q4_K_M/Qwen3.5-122B-A10B-Q4_K_M-00002-of-00003.gguf Q4_K_M/Qwen3.5-122B-A10B-Q4_K_M-00003-of-00003.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.909,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "next",
+    "repo": "Qwen/Qwen3.8-Flash-Next",
+    "format": "UD-IQ4_XS",
+    "download_gb": 93.7,
+    "vram_gb": 112,
+    "system_gb": 128,
+    "tasks": "Reasoning,Coding,Tools,Vision",
+    "why": "A higher-capacity option for long coding sessions. The language backbone has 125B parameters with 6B active, plus large embedding tables.",
+    "note": "Keep all four shards and check support for Qwen sparse attention. Try a short context first. Review the commercial terms.",
+    "license": "Qwen Community 1.0",
+    "card": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+    "weights": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/main/UD-IQ4_XS",
+    "license_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/main/LICENSE",
+    "files": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00004.gguf UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00004.gguf UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00004-of-00004.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 0.904,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "special",
+    "repo": "Qwen/Qwen3-Coder-Next",
+    "format": "Q4_K_M",
+    "download_gb": 48.4,
+    "vram_gb": 64,
+    "system_gb": 64,
+    "tasks": "Coding,Tools",
+    "why": "My dedicated coding pick for a 64 GB system. Designed for repository edits, running tests and recovery after failures. 80B total, 3B active.",
+    "note": "Text only. Get all four shards from Qwen. Give local tools only the project access they need.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3-Coder-Next",
+    "weights": "https://huggingface.co/Qwen/Qwen3-Coder-Next-GGUF/tree/main/Qwen3-Coder-Next-Q4_K_M",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00001-of-00004.gguf Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00002-of-00004.gguf Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00003-of-00004.gguf Qwen3-Coder-Next-Q4_K_M/Qwen3-Coder-Next-Q4_K_M-00004-of-00004.gguf",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "special",
+    "repo": "Qwen/Qwen3-Embedding-0.6B",
+    "format": "Q8_0",
+    "download_gb": 0.639,
+    "vram_gb": 2,
+    "system_gb": 4,
+    "tasks": "Search,Multilingual",
+    "why": "Build a private semantic index over notes, documents or code. The 639 MB file adds a capability that another chat model cannot replace.",
+    "note": "Use an embedding endpoint. Keep the query instruction, dimensions and model version with the index.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B",
+    "weights": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "special",
+    "repo": "Qwen/Qwen3-Reranker-0.6B",
+    "format": "Safetensors",
+    "download_gb": 1.21,
+    "vram_gb": 3,
+    "system_gb": 8,
+    "tasks": "Search,Multilingual",
+    "why": "Reorder a shortlist of search hits before passing them to a chat model. Especially useful when several documents use similar terms.",
+    "note": "Use the model card’s scoring template. Rerank a small batch of short passages to limit memory.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B",
+    "weights": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "special",
+    "repo": "openai/whisper-large-v3-turbo",
+    "format": "Safetensors",
+    "download_gb": 1.62,
+    "vram_gb": 6,
+    "system_gb": 12,
+    "tasks": "Audio,Multilingual",
+    "why": "Transcribe interviews, meetings and lectures locally. A dedicated speech model is useful even if your main chat model accepts audio.",
+    "note": "OpenAI estimates about 6 GB VRAM for its implementation. Turbo transcribes in the source language. Choose standard large-v3 for speech translation.",
+    "license": "MIT",
+    "card": "https://huggingface.co/openai/whisper-large-v3-turbo",
+    "weights": "https://huggingface.co/openai/whisper-large-v3-turbo/tree/main",
+    "license_url": "https://opensource.org/license/mit",
+    "files": "",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "special",
+    "repo": "lightonai/LightOnOCR-2-1B",
+    "format": "Safetensors",
+    "download_gb": 2.02,
+    "vram_gb": 6,
+    "system_gb": 12,
+    "tasks": "OCR,Vision",
+    "why": "Recover reading order, text and equations from scans for a searchable archive. Run this before embedding documents.",
+    "note": "Render PDFs one page at a time. Check numbers, columns and formulas against the scan.",
+    "license": "Apache-2.0",
+    "card": "https://huggingface.co/lightonai/LightOnOCR-2-1B",
+    "weights": "https://huggingface.co/lightonai/LightOnOCR-2-1B/tree/main",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "files": "",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "special",
+    "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "format": "NVFP4",
+    "download_gb": 21.6,
+    "vram_gb": 32,
+    "system_gb": null,
+    "tasks": "Tools,Coding,Reasoning",
+    "why": "An NVIDIA-specific choice for repeated tool calls, subagents and experiments with speculative decoding. 30B total, 3B active.",
+    "note": "Requires supported NVIDIA hardware and software. 32 GB is an estimate for a compatible setup. Check NVIDIA’s specific recipe for GB10 or server GPUs.",
+    "license": "OpenMDW 1.1",
+    "card": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "weights": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4/tree/main",
+    "license_url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4/blob/main/LICENSE",
+    "files": "",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "server",
+    "repo": "zai-org/GLM-5.3-Flash",
+    "format": "UD-Q4_K_XL",
+    "download_gb": 200.0,
+    "vram_gb": 256,
+    "system_gb": 256,
+    "tasks": "Coding,Tools,Vision,Reasoning",
+    "why": "My first large-server choice for code, tool use and visual reasoning. The 320B model uses 18B active parameters.",
+    "note": "The 200 GB download covers six shards. Confirm distributed or CPU backend support. Use the matching projector for vision.",
+    "license": "MIT",
+    "card": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+    "weights": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF/tree/main/UD-Q4_K_XL",
+    "license_url": "https://opensource.org/license/mit",
+    "files": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00002-of-00006.gguf UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00003-of-00006.gguf UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00004-of-00006.gguf UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00005-of-00006.gguf UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00006-of-00006.gguf",
+    "projector": "mmproj-F16.gguf",
+    "projector_gb": 1.13,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "server",
+    "repo": "tencent/Hy4-flash-FP8",
+    "format": "FP8",
+    "download_gb": 287.0,
+    "vram_gb": 384,
+    "system_gb": null,
+    "tasks": "General,Tools,Vision",
+    "why": "A 220B multimodal model for processing long documents and working across screenshots. About 12B parameters are active per token.",
+    "note": "The official FP8 package includes large embedding tables. Choose a supported server runtime and check the Tencent hosting terms.",
+    "license": "Tencent Hy 1.0",
+    "card": "https://huggingface.co/tencent/Hy4-flash-FP8",
+    "weights": "https://huggingface.co/tencent/Hy4-flash-FP8/tree/main",
+    "license_url": "https://huggingface.co/tencent/Hy4-flash/blob/main/LICENSE",
+    "files": "",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "server",
+    "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "format": "Safetensors",
+    "download_gb": 510.0,
+    "vram_gb": 640,
+    "system_gb": null,
+    "tasks": "Coding,Reasoning,Vision,Tools",
+    "why": "A large multimodal reasoning and coding checkpoint with compressed attention state. The October update targets shorter answers and better tool use.",
+    "note": "Preserve the encoding and inference folders. The official package is close in size to the 501 GB community 4-bit conversion.",
+    "license": "MIT",
+    "card": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "weights": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/tree/main",
+    "license_url": "https://opensource.org/license/mit",
+    "files": "",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  },
+  {
+    "tier": "server",
+    "repo": "moonshotai/Kimi-K3.1-Pro",
+    "format": "MXFP4",
+    "download_gb": 1560.0,
+    "vram_gb": 2048,
+    "system_gb": null,
+    "tasks": "Coding,Tools,Reasoning,Vision",
+    "why": "A 2.8T model with 104B active for complex multimodal projects, research and long tool sequences. Only worth archiving with a realistic serving plan.",
+    "note": "Plan for a cluster and verify parallelism, runtime and license before downloading. The published context limit is expensive to reach.",
+    "license": "Kimi K3.1-Pro",
+    "card": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+    "weights": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/tree/main",
+    "license_url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/LICENSE",
+    "files": "",
+    "projector": "",
+    "projector_gb": 0.0,
+    "checked": "2026-12-12"
+  }
+]</script>
+
+<!-- end:data -->
+<script>
+'use strict';
+const $=id=>document.getElementById(id), models=JSON.parse($('data').textContent), chosen=new Set();
+const groups={core:'First choice',next:'Alternative',special:'Specialist',server:'Server'};
+const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const gb=x=>x<1?Math.round(x*1000)+' MB':x>=1000?+(x/1000).toFixed(3)+' TB':+x.toFixed(3)+' GB';
+const budget=x=>x?x+' GB':'—';
+const local=x=>x.repo.split('/')[1], amount=x=>x.download_gb+($('media').checked?x.projector_gb:0);
+const dir=x=>x.weights.split('/tree/main')[0];
+function command(x){
+ const files=x.files.split(' ').filter(Boolean);
+ if($('media').checked&&x.projector)files.push(x.projector);
+ return ['hf','download',dir(x).slice('https://huggingface.co/'.length),...files,'--local-dir','./'+local(x),'--dry-run'].join(' ');
+}
+const tags=[...new Set(models.flatMap(x=>x.tasks.split(',')))].sort();
+tags.forEach(t=>$('task').add(new Option(t,t)));
+[2,3,4,6,8,10,12,16,18,20,24,32,36,40,48,64,80,96,112,128,192,256,384,512,640,768,1024,2048].forEach(n=>$('capacity').add(new Option(n+' GB',n)));
+function jumpState(){
+ $('jump').hidden=!(chosen.size && $('open').getBoundingClientRect().bottom<0);
+}
+window.addEventListener('scroll',jumpState,{passive:true});
+window.addEventListener('resize',jumpState);
+function updateTop(){
+ const total=[...chosen].reduce((s,x)=>s+amount(x),0);
+ $('open').textContent='Shortlist · '+chosen.size+(chosen.size?'  /  '+gb(total):'');
+ $('jump').textContent='View shortlist · '+chosen.size+' / '+gb(total);
+ jumpState();
+}
+function display(){
+ const mode=$('mode').value, cap=+$('capacity').value, task=$('task').value, q=$('search').value.toLowerCase().trim();
+ const visible=models.filter(x=>(!cap||(x[mode]&&x[mode]<=cap))&&(!task||x.tasks.split(',').includes(task))&&[x.repo,x.format,x.tasks,x.license].join(' ').toLowerCase().includes(q));
+ const rank=x=>({core:1,special:2,next:3,server:4})[x.tier];
+ if($('sort').value==='space')visible.sort((a,b)=>amount(a)-amount(b));
+ else if($('sort').value==='name')visible.sort((a,b)=>local(a).localeCompare(local(b)));
+ else visible.sort((a,b)=>{
+  const pref=x=>task?((x.tier==='special'&&x.tasks.split(',')[0]===task)?0:rank(x)):rank(x);
+  return pref(a)-pref(b)||(cap?b[mode]-a[mode]:a[mode]-b[mode]);
+ });
+ $('count').textContent=visible.length+' of '+models.length+' models';
+ $('hint').textContent=(mode==='vram_gb'?'GPU targets assume dedicated VRAM.':'System targets include the OS. A dash means no CPU estimate.')+' One user, short context. Media and long prompts need extra memory.'+($('media').checked?' Disk totals include the optional projectors.':'');
+ $('grid').innerHTML=visible.map(x=>{
+ const i=models.indexOf(x), keep=chosen.has(x), parts=x.files?x.files.split(' ').length:0;
+ return '<article class="'+(keep?'kept':'')+'"><div class="line"><span class="tag '+x.tier+'">'+groups[x.tier]+'</span><button class="save" data-id="'+i+'" aria-pressed="'+keep+'" aria-label="Shortlist '+esc(local(x))+'">'+(keep?'Added':'+ Add')+'</button></div>'+
+ '<div><h3>'+esc(local(x))+'</h3><div class="publisher">'+esc(x.repo.split('/')[0])+' · '+esc(x.format)+' · '+(parts?parts+' GGUF '+(parts>1?'parts':'file'):'Native package')+'</div></div><p>'+esc(x.why)+'</p>'+
+ '<div class="metrics"><div><small>Disk</small><strong>'+gb(amount(x))+'</strong></div><div><small>GPU</small><strong>'+budget(x.vram_gb)+'</strong></div><div><small>System</small><strong>'+budget(x.system_gb)+'</strong></div></div>'+
+ '<div class="links"><a href="'+esc(x.card)+'">Model card</a><a href="'+esc(x.weights)+'">Files</a><a href="'+esc(x.license_url)+'">'+esc(x.license)+'</a></div>'+
+ '<details><summary>Files and setup</summary><p>'+esc(x.note)+'</p>'+
+ (x.projector?'<p><a href="'+esc(dir(x))+'/tree/main">Media projector</a> · '+gb(x.projector_gb)+' · '+($('media').checked?'included':'optional')+'<br><code>'+esc(x.projector)+'</code></p>':'')+
+ '<p>'+esc(dir(x).split('/').slice(-2).join('/'))+'<br>'+(x.files?'Selected GGUF only.':'Full publisher repository.')+' Preview the transfer with the Hugging Face CLI.</p><pre>'+esc(command(x))+'</pre><button data-copy="'+i+'">Copy preview command</button></details></article>';
+ }).join('')||'<div class="empty">No match at this budget. Try a smaller model, clear a filter or check your memory type.</div>';
+ updateTop();
+}
+for(const id of ['capacity','mode','sort','task','media'])$(id).onchange=display;
+$('search').oninput=display;
+$('reset').onclick=()=>{for(const id of ['capacity','mode','task','sort'])$(id).selectedIndex=0;$('search').value='';$('media').checked=false;display()};
+$('grid').onclick=async e=>{
+ const button=e.target.closest('button');if(!button)return;
+ if(button.dataset.copy!==undefined){
+  try{await navigator.clipboard.writeText(command(models[+button.dataset.copy]));button.textContent='Copied'}
+  catch{const r=document.createRange();r.selectNodeContents(button.previousElementSibling);const s=window.getSelection();s.removeAllRanges();s.addRange(r);button.textContent='Selected · use Copy'}
+  return;
+ }
+ const item=models[+button.dataset.id],keep=!chosen.has(item);
+ if(keep)chosen.add(item);else chosen.delete(item);
+ button.closest('article').classList.toggle('kept',keep);
+ button.setAttribute('aria-pressed',String(keep));button.textContent=keep?'Added':'+ Add';updateTop();
+};
+function drawList(){
+ $('description').textContent=chosen.size?'Disk total for all selected files. Load one model at a time.'+($('media').checked?' Includes matching GGUF media projectors.':' Optional GGUF projectors excluded.'):'Use + Add on a model to build a checklist.';
+ $('list').innerHTML=[...chosen].map(x=>'<div class="entry"><div><strong>'+esc(local(x))+'</strong><br>'+esc(x.format)+' · '+gb(amount(x))+'</div><button data-id="'+models.indexOf(x)+'">Remove</button></div>').join('');
+ $('total').textContent=chosen.size?gb([...chosen].reduce((s,x)=>s+amount(x),0)):'';
+ $('export').disabled=!chosen.size;
+}
+$('open').onclick=()=>{drawList();$('basket').showModal()};
+$('jump').onclick=$('open').onclick;
+$('close').onclick=()=>$('basket').close();
+$('list').onclick=e=>{if(e.target.dataset.id===undefined)return;chosen.delete(models[+e.target.dataset.id]);display();drawList()};
+$('export').onclick=()=>{
+ const lines=['LOCAL AI WEIGHTS  /  12 DEC 2026', 'Approximate disk total   '+$('total').textContent, $('media').checked?'Includes GGUF projectors':'Excludes optional GGUF projectors','', 'Preview with the Hugging Face CLI. Check sizes, revisions and licenses before removing --dry-run.','Keep a model card, license, checksums and working runtime for each selection. Test offline.',''];
+ for(const m of chosen)lines.push('[ ] '+m.repo+'   '+m.format+'   '+gb(amount(m)), 'GPU target '+budget(m.vram_gb)+'   System target '+budget(m.system_gb),m.why,m.note,m.card,m.weights,m.license+'   '+m.license_url,m.projector?'Media projector '+m.projector+'   '+gb(m.projector_gb)+'   '+dir(m)+'/tree/main':'',command(m),'');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='local-ai-shortlist.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+document.querySelectorAll('a').forEach(x=>{x.target='_blank';x.rel='noopener noreferrer'});
+display();
+$('grid').addEventListener('click',e=>{const a=e.target.closest('a');if(a){a.target='_blank';a.rel='noopener noreferrer'}},true);
+</script>
+</body>
+</html>
